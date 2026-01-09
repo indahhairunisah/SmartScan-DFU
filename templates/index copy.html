@@ -1,0 +1,1657 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartScan-DFU</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #8B4513;
+            --secondary-color: #D2B48C;
+            --accent-color: #A0522D;
+            --background-color: #FFFFFF;
+            --surface-color: #F8F6F3;
+            --text-primary: #2C1810;
+            --text-secondary: #5D4E37;
+            --border-color: #E5D5C8;
+            --success-color: #22C55E;
+            --warning-color: #F59E0B;
+            --error-color: #EF4444;
+            --shadow: 0 4px 6px -1px rgba(139, 69, 19, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(139, 69, 19, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --primary-color: #D2B48C;
+            --secondary-color: #8B4513;
+            --accent-color: #CD853F;
+            --background-color: #1A1410;
+            --surface-color: #2C1F16;
+            --text-primary: #F5F5DC;
+            --text-secondary: #D2B48C;
+            --border-color: #3D2F22;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        .header {
+            background-color: var(--surface-color);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            max-width: 100%;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .theme-toggle {
+            background: none;
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            color: var(--text-primary);
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--primary-color);
+            transform: scale(1.05);
+        }
+
+        .sun-icon, .moon-icon {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        /* Navigation */
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-item {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-size: 1rem;
+        }
+
+        .nav-item:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* Icon styles untuk navigation items */
+        .nav-item-icon {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: none;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        .dashboard.active {
+            display: block;
+        }
+
+        /* Hero Section - Full screen split layout with image left and text right */
+        .hero {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 2rem 0;
+        }
+
+        .hero-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1400px;
+            width: 100%;
+            gap: 3rem;
+            padding: 0 0px;
+        }
+
+        .hero-image {
+            flex: 1;
+            min-height: 600px;
+            display: flex;
+            align-items: left;
+            justify-content: center;
+        }
+
+        .hero-image img {
+            width: 100%;
+            max-width: 700px;
+            height: auto;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero-text {
+            flex: 1;
+            text-align: left;
+        }
+
+        .hero-title {
+            font-size: 5rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            opacity: 0.95;
+            line-height: 1.6;
+        }
+
+        .btn-hero {
+            background: white;
+            color: var(--primary-color);
+            padding: 1.2rem 3rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .btn-hero:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .page-content {
+            display: none;
+            width: 100%;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        /* Classification Section - 4 classification cards */
+        .classification-section {
+            padding: 4rem 0;
+            background: var(--background-color);
+            width: 100%;
+        }
+
+        .classification-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        .classification-title {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 3rem;
+            text-align: center;
+        }
+
+        .classification-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .classification-card {
+            text-align: center;
+            padding: 2rem;
+            border-radius: 12px;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .classification-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary-color);
+        }
+
+        .classification-icon {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 1.5rem;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+
+        .classification-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .classification-desc {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        /* About Section */
+        .about-section {
+            padding: 4rem 0;
+            background: var(--surface-color);
+            width: 100%;
+        }
+
+        .about-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        .about-title {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .about-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+            color: var(--text-secondary);
+            max-width: 100%;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+            width: 100%;
+        }
+
+        .feature-card {
+            background: var(--background-color);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        /* Detection Page */
+        .detection-page {
+            display: none;
+            min-height: 100vh;
+            padding: 2rem 0;
+            width: 100%;
+        }
+
+        .detection-page.active {
+            display: block;
+        }
+
+        .detection-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        .detection-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .detection-title {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 3rem;
+            text-align: center;
+            background: var(--surface-color);
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary-color);
+            background: var(--background-color);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--primary-color);
+            background: rgba(139, 69, 19, 0.05);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .upload-text {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        /* Hide text dalam upload area setelah file dipilih */
+        .upload-area.hidden-text .upload-text {
+            display: none;
+        }
+
+        .upload-area.hidden-text .upload-icon {
+            display: none;
+        }
+        
+        /* Tambahan styling untuk upload area saat hidden */
+        .upload-area.hidden-upload {
+            display: none;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .btn-upload {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .preview-container {
+            display: none;
+            background: var(--surface-color);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-color);
+            width: 100%;
+        }
+
+        .preview-container.show {
+            display: block;
+        }
+
+        /* Wrapper untuk image dan button analyze */
+        .preview-image-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        /* Updated styling untuk layout horizontal 2 gambar */
+        .preview-images-container {
+            display: flex;
+            gap: 2rem;
+            width: 100%;
+            margin-bottom: 1rem;
+            justify-content: flex-start;
+        }
+
+        .preview-image-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .preview-image-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 8px;
+            object-fit: contain;
+        }
+
+        /* Updated button wrapper untuk layout horizontal: icon + button */
+        .btn-analyze-wrapper {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            width: 100%;
+        }
+
+        /* Icon ganti foto di kiri */
+        .change-photo-btn-inline {
+            background: none;
+            border: 2px solid var(--primary-color);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .change-photo-btn-inline.show {
+            display: flex;
+        }
+
+        .change-photo-btn-inline:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        /* Button analisis menyesuaikan lebar */
+        .btn-analyze {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .btn-analyze:hover {
+            opacity: 0.9;
+        }
+
+        .result-container {
+            display: none;
+            background: var(--surface-color);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-color);
+            width: 100%;
+        }
+
+        .result-container.show {
+            display: block;
+        }
+
+        .result-status {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .result-none {
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--success-color);
+            border: 1px solid var(--success-color);
+        }
+
+        .result-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+            border: 1px solid var(--warning-color);
+        }
+
+        .confidence-level {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .suggestions {
+            background: var(--background-color);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .suggestions-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .suggestions-text {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* History Page */
+        .history-page {
+            display: none;
+            min-height: 100vh;
+            padding: 2rem 0;
+            width: 100%;
+        }
+
+        .history-page.active {
+            display: block;
+        }
+
+        .history-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .history-title {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .history-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        .filter-section {
+            background: var(--surface-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-color);
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+        }
+
+        .filter-group input {
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--background-color);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+        }
+
+        .btn-filter {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .btn-filter:hover {
+            opacity: 0.9;
+        }
+
+        .btn-reset {
+            background: var(--text-secondary);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .btn-reset:hover {
+            opacity: 0.9;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            width: 100%;
+        }
+
+        .history-item {
+            background: var(--surface-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+            display: flex;
+            gap: 1.5rem;
+            align-items: flex-start;
+            transition: all 0.3s ease;
+        }
+
+        .history-item:hover {
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary-color);
+        }
+
+        .history-item-number {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .history-item-image {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+
+        .history-item-content {
+            flex: 1;
+        }
+
+        .history-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+
+        .history-item-result {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .history-item-timestamp {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+        }
+
+        .history-item-confidence {
+            font-size: 0.95rem;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .history-item-delete {
+            align-self: center;
+            flex-shrink: 0;
+        }
+
+        .btn-delete {
+            background: var(--error-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .btn-delete:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .empty-message {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 3rem;
+            font-size: 1.1rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--background-color);
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .modal-message {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        .btn-modal {
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-modal-confirm {
+            background: var(--error-color);
+            color: white;
+        }
+
+        .btn-modal-confirm:hover {
+            opacity: 0.9;
+        }
+
+        .btn-modal-cancel {
+            background: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .btn-modal-cancel:hover {
+            opacity: 0.7;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-content {
+                flex-direction: column;
+                gap: 2rem;
+                padding: 2rem 20px;
+            }
+
+            .hero-image {
+                order: 2;
+                min-height: auto;
+            }
+
+            .hero-text {
+                order: 1;
+                text-align: center;
+            }
+
+            .hero-title {
+                font-size: 2rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1rem;
+            }
+
+            .btn-hero {
+                max-width: 100%;
+            }
+
+            .nav-menu {
+                flex-direction: column;
+                gap: 1rem;
+                width: 100%;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .upload-area {
+                padding: 2rem 1rem;
+            }
+
+            .theme-toggle {
+                width: 40px;
+                height: 40px;
+            }
+
+            .nav-item {
+                width: 100%;
+                text-align: center;
+            }
+
+            .classification-grid {
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            }
+
+            .detection-container,
+            .history-container,
+            .about-content,
+            .classification-content {
+                padding: 0 20px;
+            }
+
+            .filter-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-group {
+                flex-direction: column;
+                gap: 0.25rem;
+            }
+
+            .filter-group input {
+                width: 100%;
+            }
+
+            .btn-filter,
+            .btn-reset {
+                width: 100%;
+            }
+
+            .history-item {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: center;
+                text-align: center;
+            }
+
+            .history-item-image {
+                width: 150px;
+                height: 150px;
+            }
+
+            .history-item-delete {
+                align-self: center;
+            }
+
+            .preview-images-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .preview-image-box {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-title {
+                font-size: 1.5rem;
+            }
+
+            .logo {
+                font-size: 1.2rem;
+            }
+
+            .nav-menu {
+                gap: 0.5rem;
+            }
+
+            .nav-item {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.9rem;
+            }
+
+            .container {
+                padding: 0 15px;
+            }
+
+            .classification-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .about-content,
+        .classification-content,
+        .features-grid,
+        .detection-container,
+        .history-container {
+            max-width: 1650px;
+            padding: 0 40px;
+        }
+
+        /* Icon untuk ganti foto setelah hasil muncul */
+        .change-photo-icon {
+            display: none;
+            text-align: center;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .change-photo-icon.show {
+            display: block;
+        }
+
+        .change-photo-btn {
+            background: none;
+            border: 2px solid var(--primary-color);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            transition: all 0.3s ease;
+            margin: 0 auto;
+        }
+
+        .change-photo-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .change-photo-text {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Dashboard -->
+    <div id="dashboard" class="dashboard active">
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">SmartScan-DFU</div>
+                <nav class="nav-menu">
+                    <button class="nav-item active" onclick="showPage('dashboard')">Beranda</button>
+                    <!-- Icon camera di nav item Deteksi -->
+                    <button class="nav-item" onclick="showPage('detection')">
+                        <span class="nav-item-icon">Deteksi</span>
+                    </button>
+                    <button class="nav-item" onclick="showPage('history')">Riwayat</button>
+                    <button class="theme-toggle" onclick="toggleTheme()">
+                        <svg class="sun-icon" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="5"/>
+                            <line x1="12" y1="1" x2="12" y2="3"/>
+                            <line x1="12" y1="21" x2="12" y2="23"/>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                            <line x1="1" y1="12" x2="3" y2="12"/>
+                            <line x1="21" y1="12" x2="23" y2="12"/>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                        </svg>
+                        <svg class="moon-icon hidden" viewBox="0 0 24 24">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                        </svg>
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div id="dashboardContent" class="page-content active">
+            <!-- Hero Section -->
+            <section class="hero">
+                <div class="hero-content">
+                    <div class="hero-image">
+                        <img src="static/dfu_scan.jpg" alt="Diabetic Foot Ulcer Detection">
+                    </div>
+                    <div class="hero-text">
+                        <h1 class="hero-title">SmartScan-DFU</h1>
+                        <p class="hero-subtitle">Sistem Deteksi Dini Luka Kaki Diabetes Berbasis CNN</p>
+                        <button class="btn-hero" onclick="showPage('detection')">Deteksi Sekarang</button>
+                    </div>
+                </div>
+            </section>
+            <!-- About Section -->
+            <section class="about-section">
+                <div class="about-content">
+                    <h2 class="about-title">Tentang Sistem</h2>
+                    <p class="about-text">
+                        <strong style="text-align: center;">Sistem Deteksi Dini Jenis Luka Kaki Diabetes (Diabetic Foot Ulcer) Menggunakan Convolutional Neural Network (CNN)</strong>
+                    </p>
+                    
+                    <h3 style="color: var(--primary-color); margin-bottom: 1rem; font-size: 1.3rem;">Apa Itu Diabetic Foot Ulcer?</h3>
+                    <p class="about-text">
+                        Diabetic Foot Ulcer (DFU) adalah salah satu komplikasi serius yang sering terjadi pada penderita diabetes. Luka ini, jika tidak ditangani dengan cepat, dapat menyebabkan infeksi parah hingga amputasi. Sayangnya, banyak kasus terlambat ditangani karena kurangnya deteksi dini yang akurat dan mudah diakses. Sistem ini hadir sebagai solusi berbasis teknologi deep learning, yang memungkinkan identifikasi jenis luka diabetes secara otomatis hanya melalui citra (gambar) kaki pasien.
+                    </p>
+
+                    
+                <div class="classification-content">
+                    <h2 class="classification-title">Klasifikasi Sistem</h2>
+                    <div class="classification-grid">
+                        <div class="classification-card">
+                            <div class="classification-icon">✓</div>
+                            <div class="classification-name">None</div>
+                            <div class="classification-desc">Tidak ada tanda-tanda DFU yang terdeteksi</div>
+                        </div>
+                        <div class="classification-card">
+                            <div class="classification-icon">🔴</div>
+                            <div class="classification-name">Infection</div>
+                            <div class="classification-desc">Terdeteksi tanda-tanda infeksi pada luka</div>
+                        </div>
+                        <div class="classification-card">
+                            <div class="classification-icon">⚠️</div>
+                            <div class="classification-name">Ischaemia</div>
+                            <div class="classification-desc">Terdeteksi tanda-tanda iskemia (kurang aliran darah)</div>
+                        </div>
+                        <div class="classification-card">
+                            <div class="classification-icon">⚡</div>
+                            <div class="classification-name">Both</div>
+                            <div class="classification-desc">Kombinasi infeksi dan iskemia terdeteksi</div>
+                        </div>
+                    </div>
+                </div>
+          
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <div class="feature-icon">🎯</div>
+                            <h3 class="feature-title">Tujuan Pengembangan</h3>
+                            <p>Membantu pasien maupun tenaga medis melakukan deteksi dini tanpa peralatan mahal. Menyediakan alat bantu diagnosis yang cepat, akurat, dan efisien. Mengurangi risiko amputasi melalui identifikasi luka sejak dini.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">🧠</div>
+                            <h3 class="feature-title">Teknologi CNN</h3>
+                            <p>CNN (Convolutional Neural Network), yaitu algoritma AI yang mampu menganalisis pola visual dari citra luka dengan tingkat akurasi tinggi.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">📊</div>
+                            <h3 class="feature-title">Dataset Citra DFU</h3>
+                            <p>Menggunakan dataset citra luka kaki diabetes yang telah diklasifikasikan untuk melatih sistem dengan akurasi optimal.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Detection Page -->
+        <div id="detectionContent" class="detection-page">
+            <div class="detection-container">
+                <div class="detection-header">
+                    <h1 class="detection-title">Deteksi Diabetic Foot Ulcer</h1>
+                    <p style="color: var(--text-secondary);">Unggah gambar luka kaki diabetes untuk analisis menggunakan SmartScan-DFU</p>
+                </div>
+
+                <!-- Upload area dengan text yang bisa disembunyikan -->
+                <!-- Upload area sekarang bisa di-hide -->
+                <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+                    <div class="upload-icon">📁</div>
+                    <p class="upload-text">Klik untuk memilih gambar atau drag & drop di sini</p>
+                    <button type="button" class="btn-upload">Pilih Gambar</button>
+                    <input type="file" id="fileInput" class="file-input" accept="image/*" onchange="handleFileSelect(event)">
+                </div>
+
+                <!-- Icon untuk ganti foto setelah hasil muncul -->
+                <div class="change-photo-icon" id="changePhotoIcon">
+                    <button class="change-photo-btn" onclick="document.getElementById('fileInput').click()" title="Ganti Foto">
+                        ➕
+                    </button>
+                    <div class="change-photo-text">Klik untuk ganti foto</div>
+                </div>
+
+                <!-- Preview container dengan button analisis di bawah gambar -->
+                <div id="previewContainer" class="preview-container">
+                    <h3 style="color: var(--primary-color); margin-bottom: 1rem;">Preview Gambar</h3>
+                    <div class="preview-image-wrapper">
+                        <!-- Layout 2 gambar horizontal: original dan grad-cam -->
+                        <div class="preview-images-container">
+                            <div class="preview-image-box">
+                                <div class="preview-image-label">Gambar Asli</div>
+                                <img id="previewImage" class="preview-image" alt="Preview">
+                            </div>
+                            <div class="preview-image-box">
+                                <div class="preview-image-label">Grad-CAM</div>
+                                <img id="previewGradcam" class="preview-image" alt="Grad-CAM" style="display: none;">
+                            </div>
+                        </div>
+                        <!-- Button wrapper dengan icon di kiri -->
+                        <div class="btn-analyze-wrapper">
+                            <button class="change-photo-btn-inline" id="changePhotoBtnInline" onclick="document.getElementById('fileInput').click()" title="Ganti Foto">
+                                ➕
+                            </button>
+                            <button class="btn-analyze" onclick="analyzeImage()">Analisis Gambar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="resultContainer" class="result-container">
+                    <h3 style="color: var(--primary-color); margin-bottom: 1rem;">Hasil Deteksi</h3>
+                    <div id="resultStatus" class="result-status"></div>
+                    <div id="confidenceLevel" class="confidence-level"></div>
+                    <div class="suggestions">
+                        <h4 class="suggestions-title">Solusi & Saran</h4>
+                        <div id="suggestionsText" class="suggestions-text"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Page -->
+        <div id="historyContent" class="history-page">
+            <div class="history-container">
+                <div class="history-header">
+                    <h1 class="history-title">Riwayat Deteksi</h1>
+                    <p style="color: var(--text-secondary);">Lihat hasil deteksi sebelumnya</p>
+                </div>
+
+                <div class="filter-section">
+                    <div class="filter-group">
+                        <label for="filterStartDate">Dari Tanggal:</label>
+                        <input type="date" id="filterStartDate">
+                    </div>
+                    <div class="filter-group">
+                        <label for="filterEndDate">Sampai Tanggal:</label>
+                        <input type="date" id="filterEndDate">
+                    </div>
+                    <button class="btn-filter" onclick="applyFilter()">Filter</button>
+                    <button class="btn-reset" onclick="resetFilter()">Reset</button>
+                </div>
+
+                <div id="historyList" class="history-list">
+                    <!-- History items will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <h2 class="modal-title">Konfirmasi Penghapusan</h2>
+            <p class="modal-message">Yakin ingin menghapus riwayat deteksi?</p>
+            <div class="modal-buttons">
+                <button class="btn-modal btn-modal-cancel" onclick="closeDeleteModal()">Tidak</button>
+                <button class="btn-modal btn-modal-confirm" onclick="confirmDelete()">Ya</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let deleteTargetId = null;
+
+        // Theme Management
+        function toggleTheme() {
+            const body = document.body;
+            const sunIcons = document.querySelectorAll('.sun-icon');
+            const moonIcons = document.querySelectorAll('.moon-icon');
+            
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+                sunIcons.forEach(icon => icon.classList.remove('hidden'));
+                moonIcons.forEach(icon => icon.classList.add('hidden'));
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                sunIcons.forEach(icon => icon.classList.add('hidden'));
+                moonIcons.forEach(icon => icon.classList.remove('hidden'));
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // Initialize theme
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+                document.querySelectorAll('.sun-icon').forEach(icon => icon.classList.add('hidden'));
+                document.querySelectorAll('.moon-icon').forEach(icon => icon.classList.remove('hidden'));
+            }
+        }
+
+        // Page Navigation
+        function showPage(page) {
+            // Hide all pages
+            document.getElementById('dashboardContent').classList.remove('active');
+            document.getElementById('detectionContent').classList.remove('active');
+            document.getElementById('historyContent').classList.remove('active');
+            
+            // Remove active class from nav items
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Show selected page
+            if (page === 'dashboard') {
+                document.getElementById('dashboardContent').classList.add('active');
+                document.querySelectorAll('.nav-item')[0].classList.add('active');
+            } else if (page === 'detection') {
+                document.getElementById('detectionContent').classList.add('active');
+                document.querySelectorAll('.nav-item')[1].classList.add('active');
+            } else if (page === 'history') {
+                document.getElementById('historyContent').classList.add('active');
+                document.querySelectorAll('.nav-item')[2].classList.add('active');
+                loadHistory();
+            }
+        }
+
+        // File Upload
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('previewImage').src = e.target.result;
+                    document.getElementById('previewContainer').classList.add('show');
+                    document.getElementById('resultContainer').classList.remove('show');
+                    // NOTE: The original logic for 'hidden-upload' and 'hidden-text' seems to be about hiding the initial upload area 
+                    // once a file is selected, and showing the preview.
+                    // The provided update specifically targets hiding the grad-cam image and the inline change photo button when a *new* file is selected.
+                    document.getElementById('uploadArea').classList.add('hidden-upload'); // Hide the initial upload area
+                    document.getElementById('previewGradcam').style.display = 'none';
+                    document.getElementById('changePhotoBtnInline').classList.remove('show'); // Hide the inline change photo button
+                    document.querySelector('.upload-area').classList.add('hidden-text'); // Hide text in upload area
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+
+        // Drag and Drop
+        const uploadArea = document.querySelector('.upload-area');
+        
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                // Assuming we are processing two images (left and right)
+                if (files.length === 1) {
+                    // If only one file, display it in the left preview
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        document.getElementById('previewImage').src = e.target.result;
+                        document.getElementById('previewGradcam').style.display = 'none'; // Hide gradcam image if only one file
+                        document.querySelector('.preview-image-label[for="previewGradcam"]').style.display = 'none';
+                    };
+                    reader.readAsDataURL(files[0]);
+                } else if (files.length >= 2) {
+                    // If two or more files, use the first two for left and right
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        document.getElementById('previewImage').src = e.target.result;
+                        document.getElementById('previewGradcam').style.display = 'block'; // Show gradcam image if two files
+                        document.querySelector('.preview-image-label[for="previewGradcam"]').style.display = 'block';
+                    };
+                    reader.readAsDataURL(files[0]);
+
+                    // The second file would be for Grad-CAM, but we are simulating Grad-CAM generation after analysis
+                    // For now, we'll just show the original image.
+                }
+                
+                document.getElementById('previewContainer').classList.add('show');
+                document.getElementById('resultContainer').classList.remove('show');
+                document.getElementById('uploadArea').classList.add('hidden-upload');
+                document.getElementById('changePhotoIcon').classList.remove('show');
+                document.querySelector('.upload-area').classList.add('hidden-text');
+                document.getElementById('changePhotoBtnInline').classList.add('show'); // Show inline change photo button
+            }
+        });
+
+        // Image Analysis
+        function analyzeImage() {
+            // Simulate AI analysis
+            const results = [
+                { type: 'none', confidence: 95, message: '✅ Pasien teridentifikasi None' },
+                { type: 'infection', confidence: 87, message: '⚠️ Pasien teridentifikasi Infection' },
+                { type: 'ischemia', confidence: 92, message: '⚠️ Pasien teridentifikasi Ischaemia' },
+                { type: 'both', confidence: 89, message: '⚠️ Pasien teridentifikasi Both (Infection and Ischaemia)' }
+            ];
+            
+            //const randomResult = results[Math.floor(Math.random() * results.length)];
+            
+
+            document.getElementById('uploadArea').classList.add('hidden-upload');
+            
+            // Show loading state
+            document.getElementById('resultContainer').classList.add('show');
+            document.getElementById('resultStatus').innerHTML = 'Menganalisis gambar...';
+            document.getElementById('confidenceLevel').innerHTML = '';
+            document.getElementById('suggestionsText').innerHTML = '';
+            
+            const fileInput = document.getElementById('fileInput');
+            if (fileInput.files.length === 0) return;
+            
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            
+            fetch('/predict', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.gradcam) {
+                    document.getElementById('previewGradcam').src = 'data:image/png;base64,' + data.gradcam;
+                    document.getElementById('previewGradcam').style.display = 'block';
+                    document.querySelector('.preview-image-label[for="previewGradcam"]').style.display = 'block'; // Ensure label is visible
+                }
+                
+                // Tampilkan hasil deteksi
+                const statusElement = document.getElementById('resultStatus');
+                statusElement.innerHTML = data.message || randomResult.message;
+                statusElement.className = `result-status ${data.type === 'none' ? 'result-none' : 'result-warning'}`;
+                
+                document.getElementById('confidenceLevel').innerHTML = `Confidence Level: ${data.confidence || randomResult.confidence}%`;
+                
+                // Simpan ke history dengan grad-cam jika ada
+                const historyData = {
+                    type: data.type || randomResult.type,
+                    confidence: data.confidence || randomResult.confidence,
+                    message: data.message || randomResult.message,
+                    gradcam: data.gradcam // Passing gradcam to history if available
+                };
+                saveToHistory(document.getElementById('previewImage').src, historyData);
+                
+                // Tampilkan suggestions
+                let suggestions = '';
+                switch(data.type || randomResult.type) {
+                    case 'none':
+                        suggestions = 'Hasil menunjukkan tidak ada tanda-tanda DFU yang signifikan. Tetap jaga kebersihan kaki dan lakukan pemeriksaan rutin.';
+                        break;
+                    case 'infection':
+                        suggestions = 'Terdeteksi tanda-tanda infeksi. Segera konsultasi dengan dokter untuk mendapatkan penanganan antibiotik yang tepat. Jaga kebersihan luka dan hindari tekanan berlebih pada area tersebut.';
+                        break;
+                    case 'ischemia':
+                        suggestions = 'Terdeteksi tanda-tanda iskemia (kurangnya aliran darah). Konsultasi dengan dokter vaskular untuk evaluasi sirkulasi darah. Hindari merokok dan jaga kontrol gula darah.';
+                        break;
+                    case 'both':
+                        suggestions = 'Terdeteksi kombinasi infeksi dan iskemia. Ini memerlukan penanganan medis segera. Hubungi dokter spesialis untuk evaluasi komprehensif dan rencana perawatan yang tepat.';
+                        break;
+                }
+                
+                document.getElementById('suggestionsText').innerHTML = suggestions;
+                document.getElementById('changePhotoBtnInline').classList.add('show');
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                setTimeout(() => {
+                    const statusElement = document.getElementById('resultStatus');
+                    statusElement.innerHTML = randomResult.message;
+                    statusElement.className = `result-status ${randomResult.type === 'none' ? 'result-none' : 'result-warning'}`;
+                    
+                    document.getElementById('confidenceLevel').innerHTML = `Confidence Level: ${randomResult.confidence}%`;
+                    
+                    let suggestions = '';
+                    switch(randomResult.type) {
+                        case 'none':
+                            suggestions = 'Hasil menunjukkan tidak ada tanda-tanda DFU yang signifikan. Tetap jaga kebersihan kaki dan lakukan pemeriksaan rutin.';
+                            break;
+                        case 'infection':
+                            suggestions = 'Terdeteksi tanda-tanda infeksi. Segera konsultasi dengan dokter untuk mendapatkan penanganan antibiotik yang tepat. Jaga kebersihan luka dan hindari tekanan berlebih pada area tersebut.';
+                            break;
+                        case 'ischemia':
+                            suggestions = 'Terdeteksi tanda-tanda iskemia (kurangnya aliran darah). Konsultasi dengan dokter vaskular untuk evaluasi sirkulasi darah. Hindari merokok dan jaga kontrol gula darah.';
+                            break;
+                        case 'both':
+                            suggestions = 'Terdeteksi kombinasi infeksi dan iskemia. Ini memerlukan penanganan medis segera. Hubungi dokter spesialis untuk evaluasi komprehensif dan rencana perawatan yang tepat.';
+                            break;
+                    }
+                    
+                    document.getElementById('suggestionsText').innerHTML = suggestions;
+                    saveToHistory(document.getElementById('previewImage').src, randomResult); // Save dummy result to history
+                    document.getElementById('changePhotoBtnInline').classList.add('show');
+                }, 2000);
+            });
+        }
+
+        function formatTimestamp(date) {
+            const options = {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            };
+            return date.toLocaleDateString('id-ID', options);
+        }
+
+        function saveToHistory(imageSrc, result) {
+            let history = JSON.parse(localStorage.getItem('detectionHistory') || '[]');
+            const newEntry = {
+                id: Date.now(),
+                image: imageSrc,
+                result: result.message,
+                confidence: result.confidence,
+                timestamp: new Date().toISOString(),
+                type: result.type,
+                gradcam: result.gradcam || null // Store gradcam if available
+            };
+            
+            history.unshift(newEntry);
+            localStorage.setItem('detectionHistory', JSON.stringify(history));
+        }
+
+        function loadHistory() {
+            const history = JSON.parse(localStorage.getItem('detectionHistory') || '[]');
+            const filteredHistory = filterHistoryByDate(history);
+            const historyList = document.getElementById('historyList');
+            
+            if (filteredHistory.length === 0) {
+                historyList.innerHTML = '<div class="empty-message">Belum ada riwayat deteksi</div>';
+                return;
+            }
+            
+            historyList.innerHTML = filteredHistory.map((item, index) => {
+                const date = new Date(item.timestamp);
+                const formattedTime = formatTimestamp(date);
+                return `
+                    <div class="history-item">
+                        <div class="history-item-number">${index + 1}</div>
+                        <img src="${item.image}" alt="Detection Result" class="history-item-image">
+                        <div class="history-item-content">
+                            <div class="history-item-header">
+                                <div class="history-item-result" style="color: ${item.type === 'none' ? 'var(--success-color)' : 'var(--warning-color)'}">${item.result}</div>
+                            </div>
+                            <div class="history-item-timestamp">📅 ${formattedTime}</div>
+                            <div class="history-item-confidence">Confidence: ${item.confidence}%</div>
+                        </div>
+                        <div class="history-item-delete">
+                            <button class="btn-delete" onclick="openDeleteModal(${item.id})" title="Hapus">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterHistoryByDate(history) {
+            const startDateInput = document.getElementById('filterStartDate').value;
+            const endDateInput = document.getElementById('filterEndDate').value;
+            
+            if (!startDateInput && !endDateInput) {
+                return history;
+            }
+            
+            return history.filter(item => {
+                const itemDate = new Date(item.timestamp).toISOString().split('T')[0];
+                
+                if (startDateInput && itemDate < startDateInput) {
+                    return false;
+                }
+                
+                if (endDateInput && itemDate > endDateInput) {
+                    return false;
+                }
+                
+                return true;
+            });
+        }
+
+        function applyFilter() {
+            loadHistory();
+        }
+
+        function resetFilter() {
+            document.getElementById('filterStartDate').value = '';
+            document.getElementById('filterEndDate').value = '';
+            loadHistory();
+        }
+
+        function openDeleteModal(id) {
+            deleteTargetId = id;
+            document.getElementById('deleteModal').classList.add('show');
+        }
+
+        function closeDeleteModal() {
+            deleteTargetId = null;
+            document.getElementById('deleteModal').classList.remove('show');
+        }
+
+        function confirmDelete() {
+            if (deleteTargetId === null) return;
+            
+            let history = JSON.parse(localStorage.getItem('detectionHistory') || '[]');
+            history = history.filter(item => item.id !== deleteTargetId);
+            localStorage.setItem('detectionHistory', JSON.stringify(history));
+            
+            closeDeleteModal();
+            loadHistory();
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initTheme();
+        });
+
+        // Close modal when clicking outside
+        document.getElementById('deleteModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeDeleteModal();
+            }
+        });
+    </script>
+</body>
+</html>
